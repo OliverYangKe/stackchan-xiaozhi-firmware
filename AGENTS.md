@@ -25,16 +25,23 @@ while the device is idle. Modeled on the in-repo `otto-robot` board.
   The payload is fed straight into `McpServer::GetInstance().ParseMessage(...)` — the SAME
   dispatcher the cloud uses — so every existing device MCP tool is reachable over the LAN
   (`self.face.expression`, `self.head.nod`, `self.head.shake`, LED tools, etc.).
-- **Auth (shared token) — fail-closed:** every LAN request must carry a `token` matching the
-  configured secret, or it is dropped in `LanControlServer::HandleMessage` before dispatch.
-  The token is read by `LanControlServer::GetConfiguredToken()`: **NVS** namespace `lan_ctrl`,
-  key `token` (runtime, no reflash) takes precedence over the compile-time Kconfig default
-  `CONFIG_LAN_CONTROL_TOKEN` (`main/Kconfig.projbuild`, default `""`). If the token is empty
-  (nothing configured) the channel is **disabled** — all requests rejected. The token may be
-  placed either at the envelope top level (`{"type":"mcp","token":"...","payload":{...}}`) or
-  inside the tool `arguments` (`params.arguments.token`); the server accepts either.
+- **Auth (shared token) — open-when-unset, secured-when-set:** the token is read by
+  `LanControlServer::GetConfiguredToken()`: **NVS** namespace `lan_ctrl`, key `token` (runtime,
+  no reflash) takes precedence over the compile-time Kconfig default `CONFIG_LAN_CONTROL_TOKEN`
+  (`main/Kconfig.projbuild`, default `""`). **If the token is empty (nothing configured) the
+  channel runs in home-network OPEN mode:** `LanControlServer::HandleMessage` accepts every LAN
+  request and skips the token comparison — a deliberate choice for trusted home networks. If a
+  token **is** configured, every LAN request must carry a `token` matching it, or it is dropped
+  in `HandleMessage` before dispatch. The token may be placed either at the envelope top level
+  (`{"type":"mcp","token":"...","payload":{...}}`) or inside the tool `arguments`
+  (`params.arguments.token`); the server accepts either.
   Set the runtime token by writing NVS `lan_ctrl`/`token` (e.g. from a serial console /
   `nvs_set`) — do NOT commit a real secret into Kconfig.
+  - **Exception — `self.play_audio_url`:** this one tool enforces the token *itself*
+    (`m5stack_core_s3.cc`, defense-in-depth) and **rejects when no token is configured**, so it
+    stays closed even in OPEN mode. Open mode covers the general control tools (expression,
+    gestures, LEDs, …); to drive the higher-risk arbitrary-audio-URL primitive, configure a
+    token. This tool's behavior is intentionally left unchanged.
 
 ## `self.play_audio_url` MCP tool — the "speak" primitive
 

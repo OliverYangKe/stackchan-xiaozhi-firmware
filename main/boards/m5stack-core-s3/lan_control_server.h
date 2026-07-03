@@ -15,9 +15,10 @@
 // assistant. MCP replies are broadcast back to connected LAN clients via a callback
 // registered by the board (Application::RegisterMcpBroadcastCallback).
 //
-// Difference from the otto-robot original: every inbound request MUST carry a shared
-// `token` matching the configured secret, or it is rejected before dispatch. See
-// GetConfiguredToken().
+// Difference from the otto-robot original: when a shared `token` is configured, every inbound
+// request MUST carry a matching `token` or it is rejected before dispatch. When NO token is
+// configured, the channel runs in home-network OPEN mode and accepts every request without a
+// token check (open-when-unset, secured-when-set). See GetConfiguredToken().
 class LanControlServer {
 public:
     LanControlServer();

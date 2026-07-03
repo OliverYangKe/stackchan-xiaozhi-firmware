@@ -11,11 +11,14 @@ config LAN_CONTROL_TOKEN
     default ""
     help
         Compile-time default shared secret for the inbound LAN control channel on the
-        m5stack-core-s3 board (ws://<device-ip>:8080/ws). Every LAN request (and the
-        self.play_audio_url tool) must carry a "token" matching this value. Leave EMPTY
-        to keep the LAN channel disabled (fail-closed) until a token is set at runtime via
-        the NVS namespace "lan_ctrl" key "token", which overrides this default. Do not commit
-        a real secret here.
+        m5stack-core-s3 board (ws://<device-ip>:8080/ws). When set, every LAN request must
+        carry a "token" matching this value. Leave EMPTY (the default) to run the LAN channel
+        in home-network OPEN mode: with no token configured here and none set at runtime via
+        the NVS namespace "lan_ctrl" key "token" (which overrides this default), every LAN
+        request is accepted without a token check (open-when-unset, secured-when-set). Set a
+        token here or in NVS to secure the channel. Note: the self.play_audio_url tool keeps
+        its own token requirement regardless (it rejects when no token is configured). Do not
+        commit a real secret here.
 
 choice
     prompt "Flash Assets"

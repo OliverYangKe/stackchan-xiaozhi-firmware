@@ -184,19 +184,19 @@ void LanControlServer::HandleMessage(httpd_req_t *req, const char* data, size_t 
     }
 
     // ---- Shared-token auth gate (added vs the unauthenticated otto-robot original) ----
-    // Fail closed: if no token is configured, the LAN control channel is disabled and every
-    // request is rejected. Otherwise the request must carry a matching token.
+    // Home-network OPEN mode (open-when-unset, secured-when-set): if NO token is configured
+    // (NVS lan_ctrl/token empty AND CONFIG_LAN_CONTROL_TOKEN empty), the LAN control channel
+    // is OPEN — every LAN request is accepted and the token comparison is skipped. This is a
+    // deliberate choice for trusted home networks. If a token IS configured, it stays required:
+    // a request with a wrong/absent token is rejected before dispatch.
     std::string expected = GetConfiguredToken();
-    if (expected.empty()) {
-        ESP_LOGW(TAG, "Rejected LAN request: no auth token configured (channel disabled)");
-        cJSON_Delete(root);
-        return;
-    }
-    std::string provided = ExtractToken(root);
-    if (provided != expected) {
-        ESP_LOGW(TAG, "Rejected LAN request: token mismatch");
-        cJSON_Delete(root);
-        return;
+    if (!expected.empty()) {
+        std::string provided = ExtractToken(root);
+        if (provided != expected) {
+            ESP_LOGW(TAG, "Rejected LAN request: token mismatch");
+            cJSON_Delete(root);
+            return;
+        }
     }
 
     // 支持两种格式：
