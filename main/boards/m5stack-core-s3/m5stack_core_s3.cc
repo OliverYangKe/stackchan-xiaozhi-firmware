@@ -78,8 +78,9 @@ public:
         args.name = "servo_idle";
         args.skip_unhandled_events = true;
         esp_timer_create(&args, &idle_timer_);
-        esp_timer_start_periodic(idle_timer_, 4000000);
-        scan_running_ = true;
+        // Idle scan disabled: head holds its position when idle (no autonomous movement).
+        // esp_timer_start_periodic(idle_timer_, 4000000);
+        scan_running_ = false;
         return true;
     }
 
@@ -108,10 +109,8 @@ public:
     }
 
     void ResumeScan() {
-        if (!scan_running_ && idle_timer_) {
-            esp_timer_start_periodic(idle_timer_, 4000000);
-            scan_running_ = true;
-        }
+        // Idle scan disabled: never resume autonomous head movement after a conversation.
+        // (FaceTracker still handles conversation face-tracking; commanded moves still work.)
     }
 
     void Center() { MoveTo(0, 30, 600); }

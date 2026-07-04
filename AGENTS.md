@@ -63,6 +63,25 @@ to the conversational LLM). Sets a `speaking` emotion + one `Nod` while playing.
   `ffmpeg -i in.wav -ar 16000 -ac 1 -c:a libopus -frame_duration 60 -f ogg utt.ogg`.
   Serve the file with a `Content-Length` header (the fetch pre-allocates from it).
 
+## Servo head — idle scan intentionally disabled (head still when idle)
+
+`StackChanServo` (`m5stack_core_s3.cc`) once ran a periodic "idle scan" timer (`servo_idle`,
+`idle_timer_`, every 4 s) that moved the head to a random yaw/pitch via `IdleScanCb`. **This is
+disabled on purpose** — the captain wants the head to hold still when the robot is just sitting
+idle. Do **not** re-enable it:
+
+- `Begin()` keeps the one-time center `MoveTo(0, 30, 1500)` and still *creates* `idle_timer_`, but
+  the `esp_timer_start_periodic(idle_timer_, ...)` call is commented out and `scan_running_` starts
+  `false`, so the scan never runs.
+- `ResumeScan()` is a deliberate no-op (its old callers — FaceTracker conversation-end,
+  `M5StackAvatarDisplay`, MCP paths — still call it, but it must not restart the scan).
+- `IdleScanCb`, `PauseScan()`, `MoveTo`, `Nod/Shake/Tilt`, the `FaceTracker`, and all `self.head.*`
+  MCP tools are untouched: commanded moves, conversation face-tracking, and the `play_audio_url`
+  speaking nod all still work. Only the autonomous idle scan is removed.
+
+Note the *separate* `M5StackAvatarDisplay::idle_timer_` (`avatar_idle`, 8 s, `IdleTimerCallback`)
+is UI-only (hides the top/status bar) and never moves the servo — leave it alone.
+
 ## Flashing (OTA stripped — USB only)
 
 This fork removed OTA, so firmware updates are a **USB `idf.py flash`** (not OTA). CI builds via
