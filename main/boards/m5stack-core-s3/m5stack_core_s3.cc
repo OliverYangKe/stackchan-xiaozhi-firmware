@@ -1866,7 +1866,8 @@ private:
         mcp.AddUserOnlyTool("self.play_audio_url",
             "Fetch an audio file from a URL and play it out loud on the speaker "
             "(Mac-initiated LAN 'speak'). The audio MUST be Ogg-encapsulated Opus, "
-            "16 kHz, mono, 60 ms frames. Requires the shared LAN control token.",
+            "16 kHz, mono, 60 ms frames. Open-when-unset: the shared LAN control "
+            "token is only required when one is configured.",
             PropertyList({
                 Property("url", kPropertyTypeString),
                 Property("token", kPropertyTypeString),
@@ -1874,7 +1875,7 @@ private:
             [this](const PropertyList& props) -> ReturnValue {
                 auto token = props["token"].value<std::string>();
                 auto expected = LanControlServer::GetConfiguredToken();
-                if (expected.empty() || token != expected) {
+                if (!expected.empty() && token != expected) {   // open-when-unset: only enforce when a token IS configured
                     throw std::runtime_error("Unauthorized: token mismatch");
                 }
                 auto url = props["url"].value<std::string>();
