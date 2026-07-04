@@ -45,11 +45,16 @@ CONFIG_CAMERA_GC0308_DVP_YUV422_320X240_20FPS=y
 # Fix ML307 FIFO Overflow
 CONFIG_UART_ISR_IN_IRAM=y
 
-# Custom Wake Word
-CONFIG_USE_CUSTOM_WAKE_WORD=y
-CONFIG_CUSTOM_WAKE_WORD="ni hao xiao zhi"
-CONFIG_CUSTOM_WAKE_WORD_DISPLAY="你好小智"
-CONFIG_WAKE_WORD_SENSITIVITY_LOW=y
+# Wake Word — WakeNet via AFE (dedicated "你好小智" model wn9_nihaoxiaozhi_tts, selected in
+# sdkconfig.defaults.esp32s3). Replaces the MultiNet command matcher, which classified ALL audio
+# onto the single command "你好小智" and false-fired on any sound regardless of threshold.
+# On S3 the detector class is chosen at runtime by which model prefix is in the assets-bundle
+# srmodels.bin (see audio_service.cc SetModelsList): a WakeNet (WN) model -> AfeWakeWord.
+CONFIG_USE_AFE_WAKE_WORD=y
+CONFIG_WAKE_WORD_SENSITIVITY_MEDIUM=y
+# MultiNet stays selected for the esp-sr model-partition build, but under AFE
+# build_default_assets.py does NOT pack it into the assets bundle, so the runtime never sees an
+# MN model and selects AfeWakeWord (not CustomWakeWord). Kept as-is to avoid resizing the model partition.
 CONFIG_SR_MN_CN_MULTINET6_QUANT=y
 
 # Fix ESP_SSL error
