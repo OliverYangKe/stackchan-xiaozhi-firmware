@@ -531,11 +531,10 @@ void Application::InitializeProtocol() {
             } else if (strcmp(state->valuestring, "stop") == 0) {
                 Schedule([this]() {
                     if (GetDeviceState() == kDeviceStateSpeaking) {
-                        if (listening_mode_ == kListeningModeManualStop) {
-                            SetDeviceState(kDeviceStateIdle);
-                        } else {
-                            SetDeviceState(kDeviceStateListening);
-                        }
+                        // 说完话统一回 Idle：每轮对话都要重新喊唤醒词，避免免唤醒常听
+                        // 导致"随便说都应"。（原来非 ManualStop 会回 Listening 继续常听。
+                        // LAN 推送 play_audio_url 走 AudioService::PlaySound，独立于此，不受影响。）
+                        SetDeviceState(kDeviceStateIdle);
                     }
                 });
             } else if (strcmp(state->valuestring, "sentence_start") == 0) {
