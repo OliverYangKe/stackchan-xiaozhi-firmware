@@ -2422,7 +2422,7 @@ public:
         });
         InitializeFt6336TouchPad();
         InitializeBmi270();
-        InitializeSi12T();
+        // SI12T head-touch activation is intentionally disabled.
         // Morning greeting + weather timer task removed; no-op call removed too
 
         esp_timer_create_args_t status_args = {};

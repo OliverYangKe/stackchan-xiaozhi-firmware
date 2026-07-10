@@ -18,7 +18,7 @@ Built on [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32), focused on the **
 | Module | Hardware | Description |
 |---|---|---|
 | 🎤 Wake Word | Multinet6 | "你好小智", sensitivity Low / Medium / High |
-| 👆 Head Touch | SI12T | 3-zone capacitive touch, head pat to talk, 7 random responses |
+| 👆 Head Touch | SI12T | Disabled and not initialized to prevent false head-pat triggers |
 | 📱 Screen Touch | FT6336 | 6 gestures (double-tap / swipe / long-press), 60 action texts |
 | 🕺 Motion Sense | BMI270 | Shake + lift interaction, auto-mute during speech, 5 min cooldown |
 | 💡 Emotion LED Ring | WS2812×12 | 21 emotion colors, controlled via PY32 IO Expander |
